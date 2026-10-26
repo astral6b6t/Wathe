@@ -139,13 +139,8 @@ public class Wathe implements ModInitializer {
         ServerPlayerEntity player = source.getPlayer();
         if (player == null || !player.getClass().equals(ServerPlayerEntity.class)) return 0;
 
-        if (isSupporter(player) || FabricLoader.getInstance().isDevelopmentEnvironment()) {
-            runnable.run();
-            return 1;
-        } else {
-            player.sendMessage(Text.translatable("commands.supporter_only"));
-            return 0;
-        }
+        runnable.run();
+        return 1;
     }
 
     public static @NotNull Boolean isSupporter(PlayerEntity player) {
