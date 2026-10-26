@@ -17,6 +17,7 @@ import net.minecraft.util.Identifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 public abstract class HarpyExpressTrainMapEffect extends MapEffect {
@@ -35,11 +36,16 @@ public abstract class HarpyExpressTrainMapEffect extends MapEffect {
 
         // select rooms
         Collections.shuffle(players);
-        int roomNumber = 0;
+        int fallbackRoom = 0;
+        Map<String, Integer> CUSTOM_ROOMS = Map.of(
+                "W1ldy", 3,
+                "xpmcll", 2
+        );
+
         for (ServerPlayerEntity serverPlayerEntity : players) {
             ItemStack itemStack = new ItemStack(WatheItems.KEY);
-            roomNumber = roomNumber % 7 + 1;
-            int finalRoomNumber = roomNumber;
+            Integer customRoom = CUSTOM_ROOMS.get(serverPlayerEntity.getGameProfile().getName());
+            int finalRoomNumber = customRoom != null ? customRoom : (fallbackRoom = fallbackRoom % 7 + 1);
             itemStack.apply(DataComponentTypes.LORE, LoreComponent.DEFAULT, component -> new LoreComponent(Text.literal("Room " + finalRoomNumber).getWithStyle(Style.EMPTY.withItalic(false).withColor(0xFF8C00))));
             serverPlayerEntity.giveItemStack(itemStack);
 
