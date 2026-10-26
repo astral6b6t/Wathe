@@ -21,6 +21,7 @@ jobs:
           java-version: 25
 
       - name: Build with Gradle
+        run: chmod +x gradlew
         run: ./gradlew build
 
       - name: Release
