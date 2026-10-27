@@ -94,6 +94,12 @@ public class GameSettingsCommand {
         );
     }
 
+    private static int setDebuffMurderRoundChance(ServerCommandSource source, float percentage) {
+        return Wathe.executeSupporterCommand(source,
+                () -> GameWorldComponent.KEY.get(source.getWorld()).setDebuffMurderRoundChance(percentage)
+        );
+    }
+
     private static int setAutoStart(ServerCommandSource source, int seconds) {
         return Wathe.executeSupporterCommand(source,
                 () -> AutoStartComponent.KEY.get(source.getWorld()).setStartTime(GameConstants.getInTicks(0, seconds))

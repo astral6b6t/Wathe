@@ -89,9 +89,13 @@ public class GameFunctions {
 
     public static void startGame(ServerWorld world, GameMode gameMode, MapEffect mapEffect, int time) {
         GameWorldComponent game = GameWorldComponent.KEY.get(world);
+        if (gameMode == WatheGameModes.MURDER) {
+            float random = world.random.nextFloat();
 
-        if (gameMode == WatheGameModes.MURDER && world.random.nextFloat() <= game.getSecretMurderRoundChance()) {
-            gameMode = WatheGameModes.SECRET_MURDER;
+            if (random < game.getSecretMurderRoundChance())
+                gameMode = WatheGameModes.SECRET_MURDER;
+            else if (random < game.getDebuffMurderRoundChance())
+                gameMode = WatheGameModes.DEBUFF_MURDER;
         }
 
         MapVariablesWorldComponent areas = MapVariablesWorldComponent.KEY.get(world);
@@ -110,11 +114,15 @@ public class GameFunctions {
     }
 
     public static void stopGame(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers())
+            player.clearStatusEffects();
         GameWorldComponent component = GameWorldComponent.KEY.get(world);
         component.setGameStatus(GameWorldComponent.GameStatus.STOPPING);
     }
 
     public static void initializeGame(ServerWorld serverWorld) {
+        for (ServerPlayerEntity player : serverWorld.getPlayers())
+            player.clearStatusEffects();
         GameWorldComponent gameComponent = GameWorldComponent.KEY.get(serverWorld);
         List<ServerPlayerEntity> readyPlayerList = getReadyPlayerList(serverWorld);
 
@@ -266,6 +274,7 @@ public class GameFunctions {
                 component.setArmour(component.getArmour() - 1);
                 component.sync();
                 victim.playSoundToPlayer(WatheSounds.ITEM_PSYCHO_ARMOUR, SoundCategory.MASTER, 5F, 1F);
+                victim.clearStatusEffects();
                 return;
             } else {
                 component.stopPsycho();

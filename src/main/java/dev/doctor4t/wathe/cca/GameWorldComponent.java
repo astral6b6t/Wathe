@@ -65,6 +65,7 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     private float backfireChancePerInnocentKill = 0.2f;
     private float secretMurderRoundChance = .1f;
+    private float debuffMurderRoundChance = .1f;
 
     private int killerDividend = 5;
     private int vigilanteDividend = 5;
@@ -247,8 +248,17 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         return secretMurderRoundChance;
     }
 
+    public float getDebuffMurderRoundChance() {
+        return debuffMurderRoundChance;
+    }
+
     public void setSecretMurderRoundChance(float secretMurderRoundChance) {
         this.secretMurderRoundChance = secretMurderRoundChance;
+        this.sync();
+    }
+
+    public void setDebuffMurderRoundChance(float debuffMurderRoundChance) {
+        this.debuffMurderRoundChance = debuffMurderRoundChance;
         this.sync();
     }
 

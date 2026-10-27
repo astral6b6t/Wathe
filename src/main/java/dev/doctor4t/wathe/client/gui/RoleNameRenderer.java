@@ -57,7 +57,7 @@ public class RoleNameRenderer {
             if (gameWorldComponent.isRunning()) {
                 TrainRole playerRole = TrainRole.BYSTANDER;
                 if (gameWorldComponent.canUseKillerFeatures(player)) playerRole = TrainRole.KILLER;
-                if (gameWorldComponent.getGameMode() == WatheGameModes.MURDER && playerRole == TrainRole.KILLER && targetRole == TrainRole.KILLER) {
+                if ((gameWorldComponent.getGameMode() == WatheGameModes.MURDER || gameWorldComponent.getGameMode() == WatheGameModes.DEBUFF_MURDER) && playerRole == TrainRole.KILLER && targetRole == TrainRole.KILLER) {
                     displayCohortOverlay(renderer, context);
                 }
                 if (gameWorldComponent.getGameMode() == WatheGameModes.SECRET_MURDER && WatheClient.SECRET_MURDER_FAKE_COHORTS.contains(target.getUuid())) {

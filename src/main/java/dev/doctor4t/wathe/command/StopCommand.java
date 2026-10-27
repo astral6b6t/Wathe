@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
 import org.jetbrains.annotations.NotNull;
 
 public class StopCommand {
