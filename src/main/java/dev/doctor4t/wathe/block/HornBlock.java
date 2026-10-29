@@ -69,7 +69,7 @@ public class HornBlock extends BlockWithEntity {
 
                 // start game
                 GameWorldComponent gameWorldComponent = GameWorldComponent.KEY.get(serverWorld);
-                if (isOp && !gameWorldComponent.isRunning()) {
+                if (!gameWorldComponent.isRunning()) {
                     GameMode gameMode = WatheGameModes.MURDER;
                     GameFunctions.startGame(serverWorld, gameMode, WatheMapEffects.HARPY_EXPRESS_NIGHT, GameConstants.getInTicks(gameMode.defaultStartTime, 0));
                 }

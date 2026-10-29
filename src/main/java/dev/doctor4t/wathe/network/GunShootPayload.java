@@ -85,10 +85,12 @@ public record GunShootPayload(int target) implements CustomPayload {
                         }, 4);
 
                         // backfire: if you kill an innocent and are not a killer you have a chance of shooting yourself instead
+                        if (game.isInnocent(player)) {
                             GameFunctions.killPlayer(player, true, player, GameConstants.DeathReasons.GUN);
                             playerVariablesComponent.incrementInnocentKills();
-                    } else {
-                        playerVariablesComponent.setInnocentKills(0);
+                        } else {
+                            playerVariablesComponent.setInnocentKills(0);
+                        }
                     }
                     GameFunctions.killPlayer(target, true, player, GameConstants.DeathReasons.GUN);
                 }
