@@ -64,8 +64,8 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
     private UUID looseEndWinner;
 
     private float backfireChancePerInnocentKill = 0.2f;
-    private float secretMurderRoundChance = .1f;
-    private float debuffMurderRoundChance = .1f;
+    private float secretMurderRoundChance = 0f;
+    private float debuffMurderRoundChance = 0f;
 
     private int killerDividend = 5;
     private int vigilanteDividend = 5;
