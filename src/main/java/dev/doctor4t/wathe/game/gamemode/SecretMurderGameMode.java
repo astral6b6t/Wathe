@@ -21,7 +21,7 @@ import java.util.List;
 
 public class SecretMurderGameMode extends GameMode {
     public SecretMurderGameMode(Identifier identifier) {
-        super(identifier, 10, 6);
+        super(identifier, 10, 3);
     }
 
     private static int assignRolesAndGetKillerCount(@NotNull ServerWorld world, @NotNull List<ServerPlayerEntity> players, GameWorldComponent gameComponent) {
@@ -31,7 +31,7 @@ public class SecretMurderGameMode extends GameMode {
             PlayerShopComponent.KEY.get(player).setBalance(GameConstants.MONEY_START);
         }
 
-        return (int) Math.floor((double) players.size() / gameComponent.getKillerDividend());
+        return Math.max(1, (int) Math.floor((double) players.size() / gameComponent.getKillerDividend()));
     }
 
     @Override

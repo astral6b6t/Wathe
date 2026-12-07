@@ -208,10 +208,16 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
         boolean forced = jester != null;
         this.forcedJesters.clear();
 
-        if (!forced && (candidates.size() < 2 || world.getRandom().nextFloat() >= gameComponent.getJesterChance())) return;
+        if (!forced && !shouldAssignJester(world, gameComponent, players.size(), candidates.size())) return;
         if (jester == null) jester = candidates.get(world.getRandom().nextInt(candidates.size()));
 
         gameComponent.addJester(jester.getUuid());
+    }
+
+    private static boolean shouldAssignJester(ServerWorld world, GameWorldComponent gameComponent, int playerCount, int candidateCount) {
+        if (candidateCount == 0) return false;
+        if (playerCount <= 3) return true;
+        return candidateCount >= 2 && world.getRandom().nextFloat() < gameComponent.getJesterChance();
     }
 
     private void reduceVigilantes() {

@@ -22,7 +22,7 @@ import java.util.UUID;
 
 public class DebuffMurderGameMode extends GameMode {
     public DebuffMurderGameMode(Identifier identifier) {
-        super(identifier, 10, 6);
+        super(identifier, 10, 3);
     }
 
     private static int assignRolesAndGetKillerCount(@NotNull ServerWorld world, @NotNull List<ServerPlayerEntity> players, GameWorldComponent gameComponent) {
@@ -33,8 +33,8 @@ public class DebuffMurderGameMode extends GameMode {
 
         // select roles
         ScoreboardRoleSelectorComponent roleSelector = ScoreboardRoleSelectorComponent.KEY.get(world.getScoreboard());
-        int total = roleSelector.assignKillers(world, gameComponent, players, (int) Math.floor((double) players.size() / gameComponent.getKillerDividend()));
-        roleSelector.assignVigilantes(world, gameComponent, players, (int) Math.floor((double) players.size() / gameComponent.getVigilanteDividend()));
+        int total = roleSelector.assignKillers(world, gameComponent, players, Math.max(1, (int) Math.floor((double) players.size() / gameComponent.getKillerDividend())));
+        roleSelector.assignVigilantes(world, gameComponent, players, Math.max(1, (int) Math.floor((double) players.size() / gameComponent.getVigilanteDividend())));
         roleSelector.assignJester(world, gameComponent, players);
         return total;
     }
