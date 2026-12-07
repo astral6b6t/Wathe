@@ -88,6 +88,7 @@ public class GameFunctions {
     }
 
     public static void startGame(ServerWorld world, GameMode gameMode, MapEffect mapEffect, int time) {
+        if (!ReadyCheck.checkOrNotify(world)) return;
         GameWorldComponent game = GameWorldComponent.KEY.get(world);
         if (gameMode == WatheGameModes.MURDER) {
             float random = world.random.nextFloat();

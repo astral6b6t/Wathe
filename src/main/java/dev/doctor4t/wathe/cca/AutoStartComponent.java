@@ -4,6 +4,7 @@ import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.GameMode;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.GameFunctions;
+import dev.doctor4t.wathe.game.ReadyCheck;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
@@ -40,7 +41,8 @@ public class AutoStartComponent implements AutoSyncedComponent, CommonTickingCom
         if (this.startTime <= 0 && this.time <= 0) return;
 
         GameMode gameMode = gameWorldComponent.getGameMode();
-        if (GameFunctions.getReadyPlayerCount(world) >= gameMode.minPlayerCount) {
+        boolean enoughPlayers = GameFunctions.getReadyPlayerCount(world) >= gameMode.minPlayerCount;
+        if (enoughPlayers && ReadyCheck.isEveryoneReady(world)) {
             if (this.time-- <= 0 && this.world instanceof ServerWorld serverWorld) {
                 if (gameWorldComponent.getGameStatus() == GameWorldComponent.GameStatus.INACTIVE) {
                     GameFunctions.startGame(serverWorld, gameMode, gameWorldComponent.getMapEffect(), GameConstants.getInTicks(gameMode.defaultStartTime, 0));
@@ -54,6 +56,7 @@ public class AutoStartComponent implements AutoSyncedComponent, CommonTickingCom
         } else {
             if (this.world.getTime() % 20 == 0) {
                 this.setTime(this.startTime);
+                if (enoughPlayers && this.world instanceof ServerWorld serverWorld) ReadyCheck.checkOrNotify(serverWorld);
             }
         }
     }
