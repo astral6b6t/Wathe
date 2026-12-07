@@ -37,6 +37,10 @@ public class FakeConnection extends ClientConnection {
     }
 
     @Override
+    public void flush() {
+    }
+
+    @Override
     public void tryDisableAutoRead() {
     }
 
