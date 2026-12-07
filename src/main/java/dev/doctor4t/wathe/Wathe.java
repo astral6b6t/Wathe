@@ -72,6 +72,7 @@ public class Wathe implements ModInitializer {
             StopCommand.register(dispatcher);
             SetVisualCommand.register(dispatcher);
             ForceRoleCommand.register(dispatcher);
+            FakePlayerCommand.register(dispatcher);
 //            UpdateDoorsCommand.register(dispatcher);
             SetTimerCommand.register(dispatcher);
             SetMoneyCommand.register(dispatcher);

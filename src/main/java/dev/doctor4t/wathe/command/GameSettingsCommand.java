@@ -65,8 +65,8 @@ public class GameSettingsCommand {
                                 )
                                 .then(CommandManager.literal("jesterChance")
                                         .then(CommandManager.argument("chance", FloatArgumentType.floatArg(0, 1))
-                                                .executes(context -> Wathe.executeSupporterCommand(context.getSource(),
-                                                        () -> GameWorldComponent.KEY.get(context.getSource().getWorld()).setJesterChance(FloatArgumentType.getFloat(context, "chance")))))
+                                                .executes(context -> setJesterChance(context.getSource(), FloatArgumentType.getFloat(context, "chance")))
+                                        )
                                 )
                                 .then(CommandManager.literal("roleDividend")
                                         .then(CommandManager.literal("killer")
@@ -97,6 +97,10 @@ public class GameSettingsCommand {
         return Wathe.executeSupporterCommand(source,
                 () -> GameWorldComponent.KEY.get(source.getWorld()).setSecretMurderRoundChance(percentage)
         );
+    }
+
+    private static int setJesterChance(ServerCommandSource source, float chance) {
+        return Wathe.executeSupporterCommand(source, () -> GameWorldComponent.KEY.get(source.getWorld()).setJesterChance(chance));
     }
 
     private static int setDebuffMurderRoundChance(ServerCommandSource source, float percentage) {

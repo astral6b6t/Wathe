@@ -63,8 +63,6 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     private UUID looseEndWinner;
 
-    // Jester (server-side only). The jester's synced role stays CIVILIAN, so unmodified clients
-    // see and treat them exactly like a civilian. These two fields are deliberately not saved/synced.
     private final java.util.Set<UUID> jesters = new java.util.HashSet<>();
     private @Nullable UUID jesterWinner;
     private float jesterChance = 0.5f;

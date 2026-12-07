@@ -84,8 +84,6 @@ public class MurderGameMode extends GameMode {
             }
         }
 
-        // jester win overrides everything else this tick. Reuses the existing single-winner ending
-        // (LOOSE_END + looseEndWinner) because unmodified clients can't decode a new win status.
         if (gameWorldComponent.getJesterWinner() != null) {
             gameWorldComponent.setLooseEndWinner(gameWorldComponent.getJesterWinner());
             winStatus = GameFunctions.WinStatus.LOOSE_END;

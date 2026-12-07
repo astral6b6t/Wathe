@@ -287,14 +287,8 @@ public class GameFunctions {
             return;
         }
 
-        // jester win: shot by any innocent gun holder (vigilante, or a civilian who picked up a revolver).
-        // A killer with a bought revolver does not count, and neither does any other kind of death.
         GameWorldComponent jesterGame = GameWorldComponent.KEY.get(victim.getWorld());
-        if (killer != null && killer != victim
-                && deathReason.equals(GameConstants.DeathReasons.GUN)
-                && jesterGame.isJester(victim)
-                && jesterGame.isInnocent(killer)
-                && jesterGame.getJesterWinner() == null) {
+        if (isJesterWinningShot(jesterGame, victim, killer, deathReason)) {
             jesterGame.setJesterWinner(victim.getUuid());
         }
 
@@ -345,6 +339,11 @@ public class GameFunctions {
         }
 
         TrainVoicePlugin.addPlayer(victim.getUuid());
+    }
+
+    private static boolean isJesterWinningShot(GameWorldComponent game, PlayerEntity victim, @Nullable PlayerEntity killer, Identifier deathReason) {
+        if (killer == null || killer == victim || game.getJesterWinner() != null) return false;
+        return deathReason.equals(GameConstants.DeathReasons.GUN) && game.isJester(victim) && game.isInnocent(killer);
     }
 
     public static boolean shouldDropOnDeath(@NotNull ItemStack stack, PlayerEntity victim) {

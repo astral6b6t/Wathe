@@ -193,10 +193,6 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
         }
     }
 
-    /**
-     * Secretly marks at most one remaining civilian as the jester. Their role stays CIVILIAN.
-     * Run after killers and vigilantes are assigned.
-     */
     public void assignJester(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
         List<ServerPlayerEntity> candidates = new ArrayList<>();
         for (ServerPlayerEntity player : players) {
@@ -212,7 +208,6 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
         boolean forced = jester != null;
         this.forcedJesters.clear();
 
-        // keep at least one real civilian on the train
         if (!forced && (candidates.size() < 2 || world.getRandom().nextFloat() >= gameComponent.getJesterChance())) return;
         if (jester == null) jester = candidates.get(world.getRandom().nextInt(candidates.size()));
 

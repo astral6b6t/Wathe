@@ -13,67 +13,50 @@ import net.minecraft.text.Text;
 
 import java.util.UUID;
 
-/**
- * Server-only Jester messaging. Uses only vanilla title / action bar packets and literal text,
- * so players running an unmodified Wathe client still see everything.
- * (Wathe hides chat for living players during a round, so chat is not used for the jester.)
- */
 public final class JesterHelper {
     public static final int JESTER_COLOR = 0xE51BA8;
-
-    // the client's own role announcement lasts 200 ticks + two fades; show ours right after it
     private static final int WELCOME_DELAY = 200 + GameConstants.FADE_TIME * 2 + 10;
+    private static final Text TITLE = Text.literal("You are secretly the Jester!").withColor(JESTER_COLOR);
+    private static final Text SUBTITLE = Text.literal("Get a passenger to shoot you. Any other death is a loss.").withColor(0xF0F0F0);
+    private static final Text LOST = Text.literal("You were the Jester, so you lose this round.").withColor(JESTER_COLOR);
 
     private JesterHelper() {
     }
 
-    /**
-     * Privately tells the jester their real role, once Wathe's own "Welcome aboard Civilian!" intro has finished.
-     */
     public static void announceJesters(ServerWorld world, GameWorldComponent game) {
         for (UUID uuid : game.getJesters()) {
-            Scheduler.schedule(() -> {
-                if (!game.isRunning()) return;
-                if (!(world.getPlayerByUuid(uuid) instanceof ServerPlayerEntity jester)) return;
-                if (!game.isJester(jester) || !GameFunctions.isPlayerAliveAndSurvival(jester)) return;
-
-                jester.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 100, 20));
-                jester.networkHandler.sendPacket(new SubtitleS2CPacket(
-                        Text.literal("Get a passenger to shoot you. Any other death is a loss.").withColor(0xF0F0F0)));
-                jester.networkHandler.sendPacket(new TitleS2CPacket(
-                        Text.literal("You are secretly the Jester!").withColor(JESTER_COLOR)));
-            }, WELCOME_DELAY);
+            Scheduler.schedule(() -> showRoleTitle(world, game, uuid), WELCOME_DELAY);
         }
     }
 
-    /**
-     * Tells everyone who the jester was, since unmodified clients list them as a civilian on the end screen.
-     */
     public static void revealAtRoundEnd(ServerWorld world, GameWorldComponent game) {
-        if (game.getJesters().isEmpty()) return;
+        MutableText names = jesterNames(world, game);
+        if (names == null) return;
+        String suffix = game.getJesterWinner() != null ? " was the Jester and got shot by a passenger!" : " was the Jester.";
+        Text message = Text.empty().append(names).append(Text.literal(suffix)).withColor(JESTER_COLOR);
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            boolean lostJester = game.isJester(player) && !player.getUuid().equals(game.getJesterWinner());
+            player.sendMessage(lostJester ? LOST : message, true);
+            player.sendMessage(message, false);
+        }
+    }
 
-        MutableText names = Text.empty();
-        boolean first = true;
+    private static void showRoleTitle(ServerWorld world, GameWorldComponent game, UUID uuid) {
+        if (!game.isRunning()) return;
+        if (!(world.getPlayerByUuid(uuid) instanceof ServerPlayerEntity jester)) return;
+        if (!game.isJester(jester) || !GameFunctions.isPlayerAliveAndSurvival(jester)) return;
+        jester.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 100, 20));
+        jester.networkHandler.sendPacket(new SubtitleS2CPacket(SUBTITLE));
+        jester.networkHandler.sendPacket(new TitleS2CPacket(TITLE));
+    }
+
+    private static MutableText jesterNames(ServerWorld world, GameWorldComponent game) {
+        MutableText names = null;
         for (UUID uuid : game.getJesters()) {
             PlayerEntity player = world.getPlayerByUuid(uuid);
             if (player == null) continue;
-            if (!first) names.append(Text.literal(", "));
-            names.append(player.getDisplayName());
-            first = false;
+            names = names == null ? Text.empty().append(player.getDisplayName()) : names.append(Text.literal(", ")).append(player.getDisplayName());
         }
-        if (first) return;
-
-        Text message = game.getJesterWinner() != null
-                ? Text.empty().append(names).append(Text.literal(" was the Jester and got shot by a passenger!")).withColor(JESTER_COLOR)
-                : Text.empty().append(names).append(Text.literal(" was the Jester.")).withColor(JESTER_COLOR);
-
-        // unmodified clients think the jester is a civilian, so on a passenger win their own screen says they won
-        Text lostText = Text.literal("You were the Jester, so you lose this round.").withColor(JESTER_COLOR);
-
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            boolean lostJester = game.isJester(player) && !player.getUuid().equals(game.getJesterWinner());
-            player.sendMessage(lostJester ? lostText : message, true); // action bar: visible to everyone, alive or dead
-            player.sendMessage(message, false);                        // chat: kept in the log for later
-        }
+        return names;
     }
 }
