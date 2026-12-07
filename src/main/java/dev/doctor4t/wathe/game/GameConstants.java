@@ -113,5 +113,6 @@ public interface GameConstants {
         Identifier GRENADE = Wathe.id("grenade");
         Identifier POISON = Wathe.id("poison");
         Identifier FELL_OUT_OF_TRAIN = Wathe.id("fell_out_of_train");
+        Identifier MOOD = Wathe.id("mood_collapse");
     }
 }
