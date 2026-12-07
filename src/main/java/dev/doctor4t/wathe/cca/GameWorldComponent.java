@@ -63,6 +63,12 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     private UUID looseEndWinner;
 
+    // Jester (server-side only). The jester's synced role stays CIVILIAN, so unmodified clients
+    // see and treat them exactly like a civilian. These two fields are deliberately not saved/synced.
+    private final java.util.Set<UUID> jesters = new java.util.HashSet<>();
+    private @Nullable UUID jesterWinner;
+    private float jesterChance = 0.5f;
+
     private float backfireChancePerInnocentKill = 0.2f;
     private float secretMurderRoundChance = 0f;
     private float debuffMurderRoundChance = 0f;
@@ -180,6 +186,8 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     public void clearRoleMap() {
         this.roles.clear();
+        this.jesters.clear();
+        this.jesterWinner = null;
         setPsychosActive(0);
     }
 
@@ -225,6 +233,34 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
     public void setLooseEndWinner(UUID looseEndWinner) {
         this.looseEndWinner = looseEndWinner;
         this.sync();
+    }
+
+    public void addJester(UUID uuid) {
+        this.jesters.add(uuid);
+    }
+
+    public boolean isJester(@NotNull PlayerEntity player) {
+        return this.jesters.contains(player.getUuid());
+    }
+
+    public java.util.Set<UUID> getJesters() {
+        return this.jesters;
+    }
+
+    public @Nullable UUID getJesterWinner() {
+        return this.jesterWinner;
+    }
+
+    public void setJesterWinner(@Nullable UUID jesterWinner) {
+        this.jesterWinner = jesterWinner;
+    }
+
+    public float getJesterChance() {
+        return jesterChance;
+    }
+
+    public void setJesterChance(float jesterChance) {
+        this.jesterChance = jesterChance;
     }
 
     public boolean isLockedToSupporters() {
@@ -302,6 +338,8 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
             this.setRoles(uuidListFromNbt(nbtCompound, role.identifier().toString()), role);
         }
 
+        if (nbtCompound.contains("JesterChance")) this.jesterChance = nbtCompound.getFloat("JesterChance");
+
         if (nbtCompound.contains("LooseEndWinner")) {
             this.looseEndWinner = nbtCompound.getUuid("LooseEndWinner");
         } else {
@@ -340,6 +378,7 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         }
 
         if (this.looseEndWinner != null) nbtCompound.putUuid("LooseEndWinner", this.looseEndWinner);
+        nbtCompound.putFloat("JesterChance", jesterChance);
     }
 
     private NbtList nbtFromUuidList(List<UUID> list) {

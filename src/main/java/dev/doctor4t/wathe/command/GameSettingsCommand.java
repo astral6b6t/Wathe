@@ -63,6 +63,11 @@ public class GameSettingsCommand {
                                                 .executes(context -> setSecretMurderRoundChance(context.getSource(), FloatArgumentType.getFloat(context, "chance")))
                                         )
                                 )
+                                .then(CommandManager.literal("jesterChance")
+                                        .then(CommandManager.argument("chance", FloatArgumentType.floatArg(0, 1))
+                                                .executes(context -> Wathe.executeSupporterCommand(context.getSource(),
+                                                        () -> GameWorldComponent.KEY.get(context.getSource().getWorld()).setJesterChance(FloatArgumentType.getFloat(context, "chance")))))
+                                )
                                 .then(CommandManager.literal("roleDividend")
                                         .then(CommandManager.literal("killer")
                                                 .then(CommandManager.argument("dividend", IntegerArgumentType.integer(3))

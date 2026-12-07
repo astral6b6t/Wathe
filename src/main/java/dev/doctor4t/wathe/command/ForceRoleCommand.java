@@ -18,6 +18,8 @@ public class ForceRoleCommand {
                         .executes(context -> forceKiller(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
                 )).then(CommandManager.literal("vigilante").then(CommandManager.argument("players", EntityArgumentType.players())
                         .executes(context -> forceVigilante(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
+                )).then(CommandManager.literal("jester").then(CommandManager.argument("players", EntityArgumentType.players())
+                        .executes(context -> forceJester(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
                 ))
         );
     }
@@ -36,6 +38,15 @@ public class ForceRoleCommand {
                 () -> {
                     ScoreboardRoleSelectorComponent component = ScoreboardRoleSelectorComponent.KEY.get(source.getServer().getScoreboard());
                     for (ServerPlayerEntity player : players) component.forcedVigilantes.add(player.getUuid());
+                }
+        );
+    }
+
+    private static int forceJester(@NotNull ServerCommandSource source, @NotNull Collection<ServerPlayerEntity> players) {
+        return Wathe.executeSupporterCommand(source,
+                () -> {
+                    ScoreboardRoleSelectorComponent component = ScoreboardRoleSelectorComponent.KEY.get(source.getServer().getScoreboard());
+                    for (ServerPlayerEntity player : players) component.forcedJesters.add(player.getUuid());
                 }
         );
     }

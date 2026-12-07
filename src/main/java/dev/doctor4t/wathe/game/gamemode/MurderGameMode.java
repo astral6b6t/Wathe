@@ -6,6 +6,7 @@ import dev.doctor4t.wathe.cca.*;
 import dev.doctor4t.wathe.client.gui.RoleAnnouncementTexts;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.GameFunctions;
+import dev.doctor4t.wathe.game.JesterHelper;
 import dev.doctor4t.wathe.network.AnnounceWelcomePayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -31,6 +32,7 @@ public class MurderGameMode extends GameMode {
         ScoreboardRoleSelectorComponent roleSelector = ScoreboardRoleSelectorComponent.KEY.get(world.getScoreboard());
         int total = roleSelector.assignKillers(world, gameComponent, players, (int) Math.floor((double) players.size() / gameComponent.getKillerDividend()));
         roleSelector.assignVigilantes(world, gameComponent, players, (int) Math.floor((double) players.size() / gameComponent.getVigilanteDividend()));
+        roleSelector.assignJester(world, gameComponent, players);
         return total;
     }
 
@@ -41,6 +43,8 @@ public class MurderGameMode extends GameMode {
         for (ServerPlayerEntity player : players) {
             ServerPlayNetworking.send(player, new AnnounceWelcomePayload(RoleAnnouncementTexts.ROLE_ANNOUNCEMENT_TEXTS.indexOf(gameWorldComponent.isRole(player, WatheRoles.KILLER) ? RoleAnnouncementTexts.KILLER : gameWorldComponent.isRole(player, WatheRoles.VIGILANTE) ? RoleAnnouncementTexts.VIGILANTE : RoleAnnouncementTexts.CIVILIAN), killerCount, players.size() - killerCount));
         }
+
+        JesterHelper.announceJesters(serverWorld, gameWorldComponent);
     }
 
     @Override
@@ -80,9 +84,17 @@ public class MurderGameMode extends GameMode {
             }
         }
 
+        // jester win overrides everything else this tick. Reuses the existing single-winner ending
+        // (LOOSE_END + looseEndWinner) because unmodified clients can't decode a new win status.
+        if (gameWorldComponent.getJesterWinner() != null) {
+            gameWorldComponent.setLooseEndWinner(gameWorldComponent.getJesterWinner());
+            winStatus = GameFunctions.WinStatus.LOOSE_END;
+        }
+
         // game end on win and display
         if (winStatus != GameFunctions.WinStatus.NONE && gameWorldComponent.getGameStatus() == GameWorldComponent.GameStatus.ACTIVE) {
             GameRoundEndComponent.KEY.get(serverWorld).setRoundEndData(serverWorld.getPlayers(), winStatus);
+            JesterHelper.revealAtRoundEnd(serverWorld, gameWorldComponent);
 
             GameFunctions.stopGame(serverWorld);
         }

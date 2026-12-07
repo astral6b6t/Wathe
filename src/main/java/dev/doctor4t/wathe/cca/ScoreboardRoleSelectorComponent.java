@@ -35,6 +35,7 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
     public final Map<UUID, Integer> vigilanteRounds = new HashMap<>();
     public final List<UUID> forcedKillers = new ArrayList<>();
     public final List<UUID> forcedVigilantes = new ArrayList<>();
+    public final List<UUID> forcedJesters = new ArrayList<>();
 
     public ScoreboardRoleSelectorComponent(Scoreboard scoreboard, @Nullable MinecraftServer server) {
         this.scoreboard = scoreboard;
@@ -190,6 +191,32 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
             player.giveItemStack(new ItemStack(WatheItems.REVOLVER));
             gameComponent.addRole(player, WatheRoles.VIGILANTE);
         }
+    }
+
+    /**
+     * Secretly marks at most one remaining civilian as the jester. Their role stays CIVILIAN.
+     * Run after killers and vigilantes are assigned.
+     */
+    public void assignJester(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
+        List<ServerPlayerEntity> candidates = new ArrayList<>();
+        for (ServerPlayerEntity player : players) {
+            if (gameComponent.isRole(player, WatheRoles.CIVILIAN)) candidates.add(player);
+        }
+
+        ServerPlayerEntity jester = null;
+        for (UUID uuid : this.forcedJesters) {
+            for (ServerPlayerEntity candidate : candidates) {
+                if (candidate.getUuid().equals(uuid)) jester = candidate;
+            }
+        }
+        boolean forced = jester != null;
+        this.forcedJesters.clear();
+
+        // keep at least one real civilian on the train
+        if (!forced && (candidates.size() < 2 || world.getRandom().nextFloat() >= gameComponent.getJesterChance())) return;
+        if (jester == null) jester = candidates.get(world.getRandom().nextInt(candidates.size()));
+
+        gameComponent.addJester(jester.getUuid());
     }
 
     private void reduceVigilantes() {
