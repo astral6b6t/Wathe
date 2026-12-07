@@ -71,7 +71,6 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     private final HiddenRoles hiddenRoles = new HiddenRoles();
     private @Nullable UUID jesterWinner;
-    private float jesterChance = 0.5f;
 
     private float backfireChancePerInnocentKill = 0.2f;
     private float secretMurderRoundChance = 0f;
@@ -277,13 +276,6 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         this.jesterWinner = jesterWinner;
     }
 
-    public float getJesterChance() {
-        return jesterChance;
-    }
-
-    public void setJesterChance(float jesterChance) {
-        this.jesterChance = jesterChance;
-    }
 
     public boolean isLockedToSupporters() {
         return lockedToSupporters;
@@ -364,7 +356,6 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
             this.setRoles(uuidListFromNbt(nbtCompound, role.identifier().toString()), role);
         }
 
-        if (nbtCompound.contains("JesterChance")) this.jesterChance = nbtCompound.getFloat("JesterChance");
 
         if (nbtCompound.contains("LooseEndWinner")) {
             this.looseEndWinner = nbtCompound.getUuid("LooseEndWinner");
@@ -402,15 +393,18 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         this.writeRoles(nbtCompound, this.roles::get);
 
         if (this.looseEndWinner != null) nbtCompound.putUuid("LooseEndWinner", this.looseEndWinner);
-        nbtCompound.putFloat("JesterChance", jesterChance);
     }
 
     @Override
     public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         NbtCompound tag = new NbtCompound();
         this.writeToNbt(tag, buf.getRegistryManager());
-        if (this.canUseKillerFeatures(recipient)) this.writeRoles(tag, this::roleSeenByKillers);
+        if (this.seesAccomplicesAsKillers(recipient)) this.writeRoles(tag, this::roleSeenByKillers);
         buf.writeNbt(tag);
+    }
+
+    private boolean seesAccomplicesAsKillers(ServerPlayerEntity recipient) {
+        return this.canUseKillerFeatures(recipient) || GameFunctions.isPlayerSpectatingOrCreative(recipient);
     }
 
     private @Nullable Role roleSeenByKillers(UUID uuid) {

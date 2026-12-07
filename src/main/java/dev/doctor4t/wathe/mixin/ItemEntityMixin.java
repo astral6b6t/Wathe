@@ -27,7 +27,7 @@ public abstract class ItemEntityMixin {
 
     @WrapMethod(method = "onPlayerCollision")
     public void wathe$preventGunPickup(PlayerEntity player, Operation<Void> original) {
-        if (player.isCreative() || !this.getStack().isIn(WatheItemTags.GUNS) || (GameWorldComponent.KEY.get(player.getWorld()).isInnocent(player) && !player.equals(this.getOwner()) && !player.getInventory().contains(itemStack -> itemStack.isIn(WatheItemTags.GUNS)))) {
+        if (player.isCreative() || !this.getStack().isIn(WatheItemTags.GUNS) || (GameWorldComponent.KEY.get(player.getWorld()).isPassengerSide(player) && !player.equals(this.getOwner()) && !player.getInventory().contains(itemStack -> itemStack.isIn(WatheItemTags.GUNS)))) {
             original.call(player);
         }
     }

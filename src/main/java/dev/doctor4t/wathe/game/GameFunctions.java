@@ -289,9 +289,10 @@ public class GameFunctions {
             return;
         }
 
-        GameWorldComponent jesterGame = GameWorldComponent.KEY.get(victim.getWorld());
-        if (isJesterWinningShot(jesterGame, victim, killer, deathReason)) {
-            jesterGame.setJesterWinner(victim.getUuid());
+        GameWorldComponent roundGame = GameWorldComponent.KEY.get(victim.getWorld());
+        if (!roundGame.getAccomplices().isEmpty()) roundGame.sync();
+        if (isJesterWinningShot(roundGame, victim, killer, deathReason)) {
+            roundGame.setJesterWinner(victim.getUuid());
         }
 
         if (killer != null) {

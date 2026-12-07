@@ -198,7 +198,7 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
     }
 
     public void assignJester(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
-        this.assignHiddenRole(world, gameComponent, players, this.forcedJesters, HiddenRole.JESTER, candidates -> shouldAssignJester(world, gameComponent, players.size(), candidates));
+        this.assignHiddenRole(world, gameComponent, players, this.forcedJesters, HiddenRole.JESTER, candidates -> candidates > 0);
     }
 
     public void assignAccomplice(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
@@ -218,12 +218,6 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
         if (chosen == null && !shouldAssign.test(candidates.size())) return;
         if (chosen == null) chosen = candidates.get(world.getRandom().nextInt(candidates.size()));
         gameComponent.addHiddenRole(role, chosen.getUuid());
-    }
-
-    private static boolean shouldAssignJester(ServerWorld world, GameWorldComponent gameComponent, int playerCount, int candidateCount) {
-        if (candidateCount == 0) return false;
-        if (playerCount <= 3) return true;
-        return candidateCount >= 2 && world.getRandom().nextFloat() < gameComponent.getJesterChance();
     }
 
     private void reduceVigilantes() {
