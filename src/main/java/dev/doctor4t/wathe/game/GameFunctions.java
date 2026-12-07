@@ -337,7 +337,7 @@ public class GameFunctions {
         }
 
         GameWorldComponent gameWorldComponent = GameWorldComponent.KEY.get(victim.getWorld());
-        if (gameWorldComponent.isPassengerSide(victim) && !deathReason.equals(GameConstants.DeathReasons.MOOD)) {
+        if (gameWorldComponent.isPassengerSide(victim)) {
             GameTimeComponent.KEY.get(victim.getWorld()).addTime(GameConstants.TIME_ON_CIVILIAN_KILL);
         }
 

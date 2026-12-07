@@ -4,7 +4,7 @@ import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.client.WatheClient;
 import dev.doctor4t.wathe.game.GameConstants;
-import dev.doctor4t.wathe.game.MoodCollapse;
+import dev.doctor4t.wathe.game.MoodExhaustion;
 import dev.doctor4t.wathe.game.GameFunctions;
 import dev.doctor4t.wathe.index.WatheDataComponentTypes;
 import dev.doctor4t.wathe.index.tag.WatheItemTags;
@@ -141,7 +141,7 @@ public class PlayerMoodComponent implements AutoSyncedComponent, ServerTickingCo
             }
         }
         for (Task task : removals) this.tasks.remove(task);
-        if (this.player instanceof ServerPlayerEntity serverPlayer) MoodCollapse.tick(serverPlayer, this.mood);
+        if (this.player instanceof ServerPlayerEntity serverPlayer) MoodExhaustion.tick(serverPlayer, this.mood);
         if (shouldSync) this.sync();
     }
 
