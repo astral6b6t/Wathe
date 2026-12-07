@@ -336,7 +336,7 @@ public class GameFunctions {
         }
 
         GameWorldComponent gameWorldComponent = GameWorldComponent.KEY.get(victim.getWorld());
-        if (gameWorldComponent.isInnocent(victim)) {
+        if (gameWorldComponent.isPassengerSide(victim)) {
             GameTimeComponent.KEY.get(victim.getWorld()).addTime(GameConstants.TIME_ON_CIVILIAN_KILL);
         }
 
@@ -345,7 +345,7 @@ public class GameFunctions {
 
     private static boolean isJesterWinningShot(GameWorldComponent game, PlayerEntity victim, @Nullable PlayerEntity killer, Identifier deathReason) {
         if (killer == null || killer == victim || game.getJesterWinner() != null) return false;
-        return deathReason.equals(GameConstants.DeathReasons.GUN) && game.isJester(victim) && game.isInnocent(killer);
+        return deathReason.equals(GameConstants.DeathReasons.GUN) && game.isJester(victim) && game.isPassengerSide(killer);
     }
 
     public static boolean shouldDropOnDeath(@NotNull ItemStack stack, PlayerEntity victim) {

@@ -70,7 +70,7 @@ public record GunShootPayload(int target) implements CustomPayload {
                 if (!player.isCreative() && mainHandStack.isOf(revolver)) {
                     PlayerVariablesComponent playerVariablesComponent = PlayerVariablesComponent.KEY.get(player);
 
-                    if (game.isInnocent(target)) {
+                    if (game.isPassengerSide(target)) {
                         // drop gun and lower mood
                         Scheduler.schedule(() -> {
                             if (!context.player().getInventory().contains((s) -> s.isIn(WatheItemTags.GUNS))) return;

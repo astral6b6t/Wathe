@@ -31,7 +31,7 @@ public class SecretMurderGameMode extends GameMode {
             PlayerShopComponent.KEY.get(player).setBalance(GameConstants.MONEY_START);
         }
 
-        return Math.max(1, (int) Math.floor((double) players.size() / gameComponent.getKillerDividend()));
+        return gameComponent.getKillerCount(players.size());
     }
 
     @Override

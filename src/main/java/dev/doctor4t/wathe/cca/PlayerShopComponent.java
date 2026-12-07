@@ -51,6 +51,7 @@ public class PlayerShopComponent implements AutoSyncedComponent, ServerTickingCo
 
     public void tryBuy(int index) {
         if (index < 0 || index >= GameConstants.SHOP_ENTRIES.size()) return;
+        if (!GameWorldComponent.KEY.get(this.player.getWorld()).canUseKillerFeatures(this.player)) return;
         ShopEntry entry = GameConstants.SHOP_ENTRIES.get(index);
         if (FabricLoader.getInstance().isDevelopmentEnvironment() && this.balance < entry.price())
             this.balance = entry.price() * 10;

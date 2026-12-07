@@ -39,7 +39,7 @@ public class GameRoundEndComponent implements AutoSyncedComponent {
         for (ServerPlayerEntity player : players) {
             RoleAnnouncementTexts.RoleAnnouncementText role = RoleAnnouncementTexts.BLANK;
             GameWorldComponent game = GameWorldComponent.KEY.get(this.world);
-            if (game.canUseKillerFeatures(player)) {
+            if (game.canUseKillerFeatures(player) || game.isAccomplice(player)) {
                 role = RoleAnnouncementTexts.KILLER;
             } else if (game.isRole(player, WatheRoles.VIGILANTE)) {
                 role = RoleAnnouncementTexts.VIGILANTE;

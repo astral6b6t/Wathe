@@ -4,11 +4,15 @@ import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.*;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.GameFunctions;
+import dev.doctor4t.wathe.game.TeamSizes;
+import dev.doctor4t.wathe.game.hidden.HiddenRole;
+import dev.doctor4t.wathe.game.hidden.HiddenRoles;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -26,7 +30,9 @@ import org.ladysnake.cca.api.v3.component.tick.ServerTickingComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 public class GameWorldComponent implements AutoSyncedComponent, ServerTickingComponent, ClientTickingComponent {
     public static final ComponentKey<GameWorldComponent> KEY = ComponentRegistry.getOrCreate(Wathe.id("game"), GameWorldComponent.class);
@@ -63,7 +69,7 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     private UUID looseEndWinner;
 
-    private final java.util.Set<UUID> jesters = new java.util.HashSet<>();
+    private final HiddenRoles hiddenRoles = new HiddenRoles();
     private @Nullable UUID jesterWinner;
     private float jesterChance = 0.5f;
 
@@ -184,7 +190,7 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     public void clearRoleMap() {
         this.roles.clear();
-        this.jesters.clear();
+        this.hiddenRoles.clear();
         this.jesterWinner = null;
         setPsychosActive(0);
     }
@@ -233,17 +239,35 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         this.sync();
     }
 
-    public void addJester(UUID uuid) {
-        this.jesters.add(uuid);
+    public HiddenRoles getHiddenRoles() {
+        return this.hiddenRoles;
+    }
+
+    public void addHiddenRole(HiddenRole role, UUID uuid) {
+        this.hiddenRoles.add(role, uuid);
+        this.sync();
     }
 
     public boolean isJester(@NotNull PlayerEntity player) {
-        return this.jesters.contains(player.getUuid());
+        return this.hiddenRoles.has(HiddenRole.JESTER, player.getUuid());
     }
 
-    public java.util.Set<UUID> getJesters() {
-        return this.jesters;
+    public Set<UUID> getJesters() {
+        return this.hiddenRoles.get(HiddenRole.JESTER);
     }
+
+    public boolean isAccomplice(@NotNull PlayerEntity player) {
+        return this.hiddenRoles.has(HiddenRole.ACCOMPLICE, player.getUuid());
+    }
+
+    public Set<UUID> getAccomplices() {
+        return this.hiddenRoles.get(HiddenRole.ACCOMPLICE);
+    }
+
+    public boolean isPassengerSide(@NotNull PlayerEntity player) {
+        return this.isInnocent(player) && !this.isAccomplice(player);
+    }
+
 
     public @Nullable UUID getJesterWinner() {
         return this.jesterWinner;
@@ -298,6 +322,10 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
 
     public int getKillerDividend() {
         return killerDividend;
+    }
+
+    public int getKillerCount(int playerCount) {
+        return TeamSizes.killers(playerCount);
     }
 
     public void setKillerDividend(int killerDividend) {
@@ -371,12 +399,36 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
         nbtCompound.putInt("KillerDividend", killerDividend);
         nbtCompound.putInt("VigilanteDividend", vigilanteDividend);
 
-        for (Role role : WatheRoles.ROLES) {
-            nbtCompound.put(role.identifier().toString(), nbtFromUuidList(getAllWithRole(role)));
-        }
+        this.writeRoles(nbtCompound, this.roles::get);
 
         if (this.looseEndWinner != null) nbtCompound.putUuid("LooseEndWinner", this.looseEndWinner);
         nbtCompound.putFloat("JesterChance", jesterChance);
+    }
+
+    @Override
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
+        NbtCompound tag = new NbtCompound();
+        this.writeToNbt(tag, buf.getRegistryManager());
+        if (this.canUseKillerFeatures(recipient)) this.writeRoles(tag, this::roleSeenByKillers);
+        buf.writeNbt(tag);
+    }
+
+    private @Nullable Role roleSeenByKillers(UUID uuid) {
+        return this.hiddenRoles.has(HiddenRole.ACCOMPLICE, uuid) ? WatheRoles.KILLER : this.roles.get(uuid);
+    }
+
+    private void writeRoles(NbtCompound nbtCompound, Function<UUID, Role> view) {
+        for (Role role : WatheRoles.ROLES) {
+            nbtCompound.put(role.identifier().toString(), nbtFromUuidList(this.uuidsSeenAs(role, view)));
+        }
+    }
+
+    private List<UUID> uuidsSeenAs(Role role, Function<UUID, Role> view) {
+        List<UUID> uuids = new ArrayList<>();
+        for (UUID uuid : this.roles.keySet()) {
+            if (view.apply(uuid) == role) uuids.add(uuid);
+        }
+        return uuids;
     }
 
     private NbtList nbtFromUuidList(List<UUID> list) {

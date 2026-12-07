@@ -10,6 +10,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
 
 public class ForceRoleCommand {
     public static void register(@NotNull CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -20,6 +22,8 @@ public class ForceRoleCommand {
                         .executes(context -> forceVigilante(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
                 )).then(CommandManager.literal("jester").then(CommandManager.argument("players", EntityArgumentType.players())
                         .executes(context -> forceJester(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
+                )).then(CommandManager.literal("accomplice").then(CommandManager.argument("players", EntityArgumentType.players())
+                        .executes(context -> forceAccomplice(context.getSource(), EntityArgumentType.getPlayers(context, "players")))
                 ))
         );
     }
@@ -43,11 +47,14 @@ public class ForceRoleCommand {
     }
 
     private static int forceJester(@NotNull ServerCommandSource source, @NotNull Collection<ServerPlayerEntity> players) {
-        return Wathe.executeSupporterCommand(source,
-                () -> {
-                    ScoreboardRoleSelectorComponent component = ScoreboardRoleSelectorComponent.KEY.get(source.getServer().getScoreboard());
-                    for (ServerPlayerEntity player : players) component.forcedJesters.add(player.getUuid());
-                }
-        );
+        return Wathe.executeSupporterCommand(source, () -> addForced(players, ScoreboardRoleSelectorComponent.KEY.get(source.getServer().getScoreboard()).forcedJesters));
+    }
+
+    private static int forceAccomplice(@NotNull ServerCommandSource source, @NotNull Collection<ServerPlayerEntity> players) {
+        return Wathe.executeSupporterCommand(source, () -> addForced(players, ScoreboardRoleSelectorComponent.KEY.get(source.getServer().getScoreboard()).forcedAccomplices));
+    }
+
+    private static void addForced(Collection<ServerPlayerEntity> players, List<UUID> forced) {
+        for (ServerPlayerEntity player : players) forced.add(player.getUuid());
     }
 }

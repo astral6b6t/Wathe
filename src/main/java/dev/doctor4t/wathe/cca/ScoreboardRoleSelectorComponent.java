@@ -4,6 +4,8 @@ import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.WatheRoles;
 import dev.doctor4t.wathe.client.gui.RoleAnnouncementTexts;
 import dev.doctor4t.wathe.game.GameConstants;
+import dev.doctor4t.wathe.game.TeamSizes;
+import dev.doctor4t.wathe.game.hidden.HiddenRole;
 import dev.doctor4t.wathe.index.WatheItems;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -26,6 +28,7 @@ import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 
 import java.util.*;
+import java.util.function.IntPredicate;
 
 public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
     public static final ComponentKey<ScoreboardRoleSelectorComponent> KEY = ComponentRegistry.getOrCreate(Wathe.id("rolecounter"), ScoreboardRoleSelectorComponent.class);
@@ -36,6 +39,7 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
     public final List<UUID> forcedKillers = new ArrayList<>();
     public final List<UUID> forcedVigilantes = new ArrayList<>();
     public final List<UUID> forcedJesters = new ArrayList<>();
+    public final List<UUID> forcedAccomplices = new ArrayList<>();
 
     public ScoreboardRoleSelectorComponent(Scoreboard scoreboard, @Nullable MinecraftServer server) {
         this.scoreboard = scoreboard;
@@ -194,24 +198,26 @@ public class ScoreboardRoleSelectorComponent implements AutoSyncedComponent {
     }
 
     public void assignJester(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
+        this.assignHiddenRole(world, gameComponent, players, this.forcedJesters, HiddenRole.JESTER, candidates -> shouldAssignJester(world, gameComponent, players.size(), candidates));
+    }
+
+    public void assignAccomplice(ServerWorld world, GameWorldComponent gameComponent, @NotNull List<ServerPlayerEntity> players) {
+        this.assignHiddenRole(world, gameComponent, players, this.forcedAccomplices, HiddenRole.ACCOMPLICE, candidates -> TeamSizes.hasAccomplice(players.size()) && candidates >= 2);
+    }
+
+    private void assignHiddenRole(ServerWorld world, GameWorldComponent gameComponent, List<ServerPlayerEntity> players, List<UUID> forced, HiddenRole role, IntPredicate shouldAssign) {
         List<ServerPlayerEntity> candidates = new ArrayList<>();
         for (ServerPlayerEntity player : players) {
-            if (gameComponent.isRole(player, WatheRoles.CIVILIAN)) candidates.add(player);
+            if (gameComponent.isRole(player, WatheRoles.CIVILIAN) && !gameComponent.getHiddenRoles().hasAny(player.getUuid())) candidates.add(player);
         }
-
-        ServerPlayerEntity jester = null;
-        for (UUID uuid : this.forcedJesters) {
-            for (ServerPlayerEntity candidate : candidates) {
-                if (candidate.getUuid().equals(uuid)) jester = candidate;
-            }
+        ServerPlayerEntity chosen = null;
+        for (ServerPlayerEntity candidate : candidates) {
+            if (forced.contains(candidate.getUuid())) chosen = candidate;
         }
-        boolean forced = jester != null;
-        this.forcedJesters.clear();
-
-        if (!forced && !shouldAssignJester(world, gameComponent, players.size(), candidates.size())) return;
-        if (jester == null) jester = candidates.get(world.getRandom().nextInt(candidates.size()));
-
-        gameComponent.addJester(jester.getUuid());
+        forced.clear();
+        if (chosen == null && !shouldAssign.test(candidates.size())) return;
+        if (chosen == null) chosen = candidates.get(world.getRandom().nextInt(candidates.size()));
+        gameComponent.addHiddenRole(role, chosen.getUuid());
     }
 
     private static boolean shouldAssignJester(ServerWorld world, GameWorldComponent gameComponent, int playerCount, int candidateCount) {
