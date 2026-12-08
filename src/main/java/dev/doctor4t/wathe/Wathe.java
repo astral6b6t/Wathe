@@ -16,6 +16,8 @@ import dev.upcraft.datasync.api.DataSyncAPI;
 import dev.upcraft.datasync.api.util.Entitlements;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
+import dev.doctor4t.wathe.backrooms.BackroomsCommand;
+import dev.doctor4t.wathe.backrooms.BackroomsMap;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -64,6 +66,7 @@ public class Wathe implements ModInitializer {
         ArgumentTypeRegistry.registerArgumentType(id("mapeffect"), MapEffectArgumentType.class, ConstantArgumentSerializer.of(MapEffectArgumentType::mapEffect));
 
         // Register commands
+        BackroomsMap.register();
         CommandRegistrationCallback.EVENT.register(((dispatcher, registryAccess, environment) -> {
             MapVariablesCommand.register(dispatcher);
             GameSettingsCommand.register(dispatcher);
@@ -73,6 +76,7 @@ public class Wathe implements ModInitializer {
             SetVisualCommand.register(dispatcher);
             ForceRoleCommand.register(dispatcher);
             FakePlayerCommand.register(dispatcher);
+            BackroomsCommand.register(dispatcher);
 //            UpdateDoorsCommand.register(dispatcher);
             SetTimerCommand.register(dispatcher);
             SetMoneyCommand.register(dispatcher);

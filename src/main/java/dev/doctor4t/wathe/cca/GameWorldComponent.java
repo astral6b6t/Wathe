@@ -3,6 +3,7 @@ package dev.doctor4t.wathe.cca;
 import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.*;
 import dev.doctor4t.wathe.game.GameConstants;
+import dev.doctor4t.wathe.backrooms.BackroomsMap;
 import dev.doctor4t.wathe.game.GameFunctions;
 import dev.doctor4t.wathe.game.TeamSizes;
 import dev.doctor4t.wathe.game.hidden.HiddenRole;
@@ -471,7 +472,8 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
             }
         }
 
-        if (serverWorld.getServer().getOverworld().equals(serverWorld)) {
+        boolean trainWorld = serverWorld.getServer().getOverworld().equals(serverWorld);
+        if (trainWorld) {
             TrainWorldComponent trainComponent = TrainWorldComponent.KEY.get(serverWorld);
 
             // spectator limits
@@ -482,7 +484,9 @@ public class GameWorldComponent implements AutoSyncedComponent, ServerTickingCom
                     }
                 }
             }
+        }
 
+        if (trainWorld || BackroomsMap.isWorld(serverWorld)) {
             if (this.isRunning()) {
                 for (ServerPlayerEntity player : serverWorld.getPlayers()) {
                     if (GameFunctions.isPlayerAliveAndSurvival(player)) {

@@ -5,6 +5,7 @@ import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.GameMode;
 import dev.doctor4t.wathe.api.MapEffect;
 import dev.doctor4t.wathe.api.WatheGameModes;
+import dev.doctor4t.wathe.backrooms.BackroomsMap;
 import dev.doctor4t.wathe.api.event.AllowPlayerDeath;
 import dev.doctor4t.wathe.api.event.GameEvents;
 import dev.doctor4t.wathe.api.event.ShouldDropOnDeath;
@@ -163,6 +164,7 @@ public class GameFunctions {
             Vec3d pos = player.getPos().add(Vec3d.of(areas.getPlayAreaOffset()));
             player.requestTeleport(pos.getX(), pos.getY() + 1, pos.getZ());
         }
+        if (BackroomsMap.isWorld(serverWorld)) BackroomsMap.scatter(serverWorld, players);
 
         // teleport non playing players
         for (ServerPlayerEntity player : serverWorld.getPlayers(serverPlayerEntity -> !players.contains(serverPlayerEntity))) {
@@ -228,6 +230,7 @@ public class GameFunctions {
         for (ServerPlayerEntity player : world.getPlayers()) {
             resetPlayer(player);
         }
+        if (BackroomsMap.isWorld(world)) BackroomsMap.returnToLobby(world);
 
         // reset game component
         GameTimeComponent.KEY.get(world).reset();

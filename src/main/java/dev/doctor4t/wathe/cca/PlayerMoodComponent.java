@@ -3,6 +3,7 @@ package dev.doctor4t.wathe.cca;
 import dev.doctor4t.wathe.Wathe;
 import dev.doctor4t.wathe.api.Role;
 import dev.doctor4t.wathe.client.WatheClient;
+import dev.doctor4t.wathe.backrooms.BackroomsMap;
 import dev.doctor4t.wathe.game.GameConstants;
 import dev.doctor4t.wathe.game.MoodExhaustion;
 import dev.doctor4t.wathe.game.GameFunctions;
@@ -115,6 +116,7 @@ public class PlayerMoodComponent implements AutoSyncedComponent, ServerTickingCo
     public void serverTick() {
         GameWorldComponent gameWorldComponent = GameWorldComponent.KEY.get(this.player.getWorld());
         if (!gameWorldComponent.isRunning() || !GameFunctions.isPlayerAliveAndSurvival(this.player)) return;
+        if (BackroomsMap.isWorld(this.player.getWorld())) return;
         if (!this.tasks.isEmpty()) this.setMood(this.mood - this.tasks.size() * GameConstants.MOOD_DRAIN);
         boolean shouldSync = false;
         this.nextTaskTimer--;
