@@ -1,6 +1,7 @@
 package dev.doctor4t.wathe.backrooms;
 
 import dev.doctor4t.wathe.cca.MapVariablesWorldComponent;
+import dev.doctor4t.wathe.cca.TrainWorldComponent;
 import dev.doctor4t.wathe.game.GameFunctions;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
@@ -52,12 +53,14 @@ public final class BackroomsMap {
         areas.setReadyArea(ARRIVAL_ROOM);
         areas.setPlayAreaOffset(Vec3i.ZERO);
         areas.setPlayArea(new Box(-WORLD_EDGE, -64, -WORLD_EDGE, WORLD_EDGE, 320, WORLD_EDGE));
+        TrainWorldComponent.KEY.get(end).setHud(true);
     }
 
     public static void disarm(ServerWorld end) {
         MapVariablesWorldComponent areas = MapVariablesWorldComponent.KEY.get(end);
         areas.setReadyArea(NOWHERE);
         areas.setPlayArea(NOWHERE);
+        TrainWorldComponent.KEY.get(end).setHud(false);
     }
 
     public static int gather(MinecraftServer server, ServerWorld end) {
