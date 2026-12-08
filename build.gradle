@@ -1,6 +1,5 @@
 plugins {
 	id 'fabric-loom' version '1.13-SNAPSHOT'
-	id "io.github.ladysnake.chenille" version "0.14.0"
 }
 
 version = project.mod_version
@@ -8,14 +7,6 @@ group = project.maven_group
 
 base {
 	archivesName = project.archives_base_name
-}
-
-chenille {
-	configurePublishing {
-		withLadysnakeMaven()
-		withGithubRelease()
-		withModrinthRelease()
-	}
 }
 
 repositories {
