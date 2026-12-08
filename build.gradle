@@ -63,7 +63,8 @@ dependencies {
 
 	// Libraries
 	// Ratatouille
-	modIncludeImplementation "dev.upcraft.datasync:datasync-minecraft-${project.minecraft_version}-fabric:${project.datasync_version}"
+	modImplementation "dev.upcraft.datasync:datasync-minecraft-${project.minecraft_version}-fabric:${project.datasync_version}"
+	include "dev.upcraft.datasync:datasync-minecraft-${project.minecraft_version}-fabric:${project.datasync_version}"
 	modImplementation "dev.doctor4t:ratatouille:${project.ratatouille_version}"
 	// CCA
 	modImplementation include ("org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}")
@@ -71,10 +72,12 @@ dependencies {
 	modImplementation include ("org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}")
 	modImplementation include ("org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${project.cca_version}")
 	// Midnightlib
-	modIncludeImplementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
+	modImplementation "maven.modrinth:midnightlib:${project.midnightlib_version}"
+	include "maven.modrinth:midnightlib:${project.midnightlib_version}"
 
 	// Runtime mods
-	modLocalImplementation "com.terraformersmc:modmenu:${mod_menu_version}"
+	modCompileOnly "com.terraformersmc:modmenu:${mod_menu_version}"
+	modLocalRuntime "com.terraformersmc:modmenu:${mod_menu_version}"
 
 	modImplementation "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
 	modRuntimeOnly "maven.modrinth:simple-voice-chat:fabric-${voicechat_version}"
